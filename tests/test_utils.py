@@ -322,6 +322,30 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(mx.allclose(loaded["proj.scales"], weights["proj.scales"]))
         self.assertTrue(mx.allclose(loaded["proj.biases"], weights["proj.biases"]))
 
+    def test_load_model_strips_laguna_language_model_quantization_prefix(self):
+        weights = {
+            f"language_model.{key}": value
+            for key, value in self._quantized_tiny_weights().items()
+        }
+        model_dir = self._write_model_dir(
+            weights,
+            extra_config={
+                "model_type": "laguna",
+                "quantization": {
+                    "bits": 4,
+                    "group_size": 64,
+                    "language_model.proj": {"bits": 4, "group_size": 32},
+                },
+            },
+        )
+
+        model, config = self._load_tiny_model(model_dir)
+
+        self.assertIsInstance(model.proj, nn.QuantizedLinear)
+        self.assertEqual(model.proj.group_size, 32)
+        self.assertIn("proj", config["quantization"])
+        self.assertNotIn("language_model.proj", config["quantization"])
+
     def test_load_model_gemma4_with_per_layer_projection_quantization(self):
         from mlx_lm.models import gemma4
 

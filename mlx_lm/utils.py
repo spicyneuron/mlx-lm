@@ -462,6 +462,15 @@ def load_model(
     if hasattr(model, "sanitize"):
         weights = model.sanitize(weights)
 
+    if config.get("model_type") == "laguna" and isinstance(
+        config.get("quantization"), dict
+    ):
+        language_model = "language_model."
+        config["quantization"] = {
+            (k[len(language_model) :] if k.startswith(language_model) else k): v
+            for k, v in config["quantization"].items()
+        }
+
     def _quantize(quantization):
         def class_predicate(p, m):
             # Handle custom per layer quantizations

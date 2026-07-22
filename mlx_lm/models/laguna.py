@@ -407,6 +407,12 @@ class Model(nn.Module):
         return self.lm_head(out)
 
     def sanitize(self, weights):
+        language_model = "language_model."
+        weights = {
+            (k[len(language_model) :] if k.startswith(language_model) else k): v
+            for k, v in weights.items()
+        }
+
         if self.args.tie_word_embeddings:
             weights.pop("lm_head.weight", None)
 

@@ -905,20 +905,21 @@ class TestModels(unittest.TestCase):
         )
         model = laguna.Model(args)
 
+        prefix = "language_model.model.layers.1.mlp"
         weights = {
-            "model.layers.1.mlp.gate.weight": mx.ones((2, 8)),
-            "model.layers.1.mlp.experts.e_score_correction_bias": mx.arange(
+            f"{prefix}.gate.weight": mx.ones((2, 8)),
+            f"{prefix}.experts.e_score_correction_bias": mx.arange(
                 2, dtype=mx.float32
             ),
         }
         for e in range(2):
-            weights[f"model.layers.1.mlp.experts.{e}.gate_proj.weight"] = mx.full(
+            weights[f"{prefix}.experts.{e}.gate_proj.weight"] = mx.full(
                 (3, 8), e + 1, dtype=mx.float32
             )
-            weights[f"model.layers.1.mlp.experts.{e}.up_proj.weight"] = mx.full(
+            weights[f"{prefix}.experts.{e}.up_proj.weight"] = mx.full(
                 (3, 8), e + 3, dtype=mx.float32
             )
-            weights[f"model.layers.1.mlp.experts.{e}.down_proj.weight"] = mx.full(
+            weights[f"{prefix}.experts.{e}.down_proj.weight"] = mx.full(
                 (8, 3), e + 5, dtype=mx.float32
             )
 
