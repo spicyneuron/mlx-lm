@@ -543,6 +543,14 @@ class Model(nn.Module):
                             for e in range(self.args.n_routed_experts)
                         ]
                         weights[f"{prefix}.mlp.switch_mlp.{m}.{k}"] = mx.stack(to_join)
+            # Split a fused routed-expert gate_up_proj (concatenated [gate, up]
+            # on the output axis) into separate gate_proj / up_proj.
+            fused = f"{prefix}.mlp.switch_mlp.gate_up_proj"
+            for k in ["weight", "scales", "biases"]:
+                if f"{fused}.{k}" in weights:
+                    gate, up = mx.split(weights.pop(f"{fused}.{k}"), 2, axis=-2)
+                    weights[f"{prefix}.mlp.switch_mlp.gate_proj.{k}"] = gate
+                    weights[f"{prefix}.mlp.switch_mlp.up_proj.{k}"] = up
             prefix = f"model.layers.{l}.self_attn"
             if f"{prefix}.kv_b_proj.weight" in weights:
                 layer = self.model.layers[l].self_attn.embed_q
